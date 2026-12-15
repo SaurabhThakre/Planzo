@@ -61,3 +61,9 @@ pnpm run build
 Planzo is a live prototype with shared planning, Final journey, Bookings and Payments. Generated prices and schedules are planning estimates. Use the provider to check prices and availability, book and confirm reservations. The [budget planning handoff](docs/BUDGET_PLANNING_HANDOFF.md) records the limits observed in hosted itinerary generation.
 
 The [handoff archive](docs/HANDOFF.md) and [original prototype test report](docs/TEST_REPORT.md) record earlier releases.
+
+## Professional portfolio
+
+**Repository maintainer:** [Saurabh Thakre](https://github.com/SaurabhThakre) | MBA, IIM Bangalore (2025–2027) | Product Management, AI and Enterprise Data Products
+
+[Personal portfolio](https://saurabhthakre.github.io/) · [LinkedIn](https://www.linkedin.com/in/saurabhthakre165/)
