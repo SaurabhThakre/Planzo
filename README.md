@@ -2,7 +2,7 @@
 
 **Plan trips together without making everyone share their private limits.** Planzo is a collaborative travel-planning web app. An organiser creates a trip and invites friends; each person adds their own availability, budget and preferences. The group reviews a shared itinerary, resolves decisions, and confirms the current version before the organiser locks it. Included travellers can then track bookings and share expenses.
 
-[Open the live app](https://person-siren-40913121.figma.site/) · [View the Figma design](https://www.figma.com/design/IRAXhHV3ldeGoxWwXJeZk9/Planzo-Design?node-id=22-266)
+[Open the live app](https://person-siren-40913121.figma.site/) · [Product Hunt launch](https://www.producthunt.com/products/planzo-2) · [Product case study](https://saurabhthakre.github.io/planzo.html) · [View the Figma design](https://www.figma.com/design/IRAXhHV3ldeGoxWwXJeZk9/Planzo-Design?node-id=22-266)
 
 ## The problem
 
@@ -58,7 +58,7 @@ pnpm run build
 
 ## Current status
 
-Planzo is a live prototype with shared planning, Final journey, Bookings and Payments. Generated prices and schedules are planning estimates. Use the provider to check prices and availability, book and confirm reservations. The [budget planning handoff](docs/BUDGET_PLANNING_HANDOFF.md) records the limits observed in hosted itinerary generation.
+Planzo is a live prototype with shared planning, Final journey, Bookings and Payments. It launched on Product Hunt on December 18, 2026. Generated prices and schedules are planning estimates. Use the provider to check prices and availability, book and confirm reservations. The [budget planning handoff](docs/BUDGET_PLANNING_HANDOFF.md) records the limits observed in hosted itinerary generation.
 
 The [handoff archive](docs/HANDOFF.md) and [original prototype test report](docs/TEST_REPORT.md) record earlier releases.
 
@@ -66,4 +66,4 @@ The [handoff archive](docs/HANDOFF.md) and [original prototype test report](docs
 
 **Repository maintainer:** [Saurabh Thakre](https://github.com/SaurabhThakre) | MBA, IIM Bangalore (2025–2027) | Product Management, AI and Enterprise Data Products
 
-[Personal portfolio](https://saurabhthakre.github.io/) · [LinkedIn](https://www.linkedin.com/in/saurabhthakre165/)
+[Personal portfolio](https://saurabhthakre.github.io/) · [LinkedIn](https://www.linkedin.com/in/saurabhthakre165/) · [Product Hunt maker profile](https://www.producthunt.com/@saurabhthakre)
