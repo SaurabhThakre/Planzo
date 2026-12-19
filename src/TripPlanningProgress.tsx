@@ -6,6 +6,7 @@ import {paymentsApi} from './paymentsBackend';
 import type { Workspace } from './backend';
 import { flowApi } from './flowBackend';
 import type { FlowState } from './flowBackend';
+import {ColorIcon} from './ColorIcon';
 import { Button, Card, Icon } from './ui';
 import './tripPassport.css';
 
@@ -25,22 +26,26 @@ export function PlanningNavigation({ state, tab, go }: {
   const { plan, inputs, decisions, review, allReady } = planningProgress(state);
   const privateAvailable = !inputs || !plan;
   const stages = [
-    { key: 'preferences', title: 'Private inputs', done: inputs, available: privateAvailable, pending: 'Inputs confirmed' },
-    { key: 'plan', title: 'Shared itinerary', done: Boolean(plan), available: true, pending: '' },
-    { key: 'voting', title: 'Step decisions', done: decisions, available: Boolean(plan), pending: 'Available after an itinerary is ready' },
-    { key: 'review', title: 'Personal review', done: allReady, available: review, pending: plan?.requirements_legacy ? 'Available after inputs are refreshed' : 'Available after step decisions and requirements are resolved' },
-    { key: 'journey', title: 'Locked', done: Boolean(plan?.locked), available: Boolean(plan?.locked), pending: 'Available after the organiser locks the plan' },
-  ];
+    { key: 'preferences', icon: 'lock', title: 'Private inputs', done: inputs, available: privateAvailable, pending: 'Inputs confirmed' },
+    { key: 'plan', icon: 'route', title: 'Shared itinerary', done: Boolean(plan), available: true, pending: '' },
+    { key: 'voting', icon: 'users', title: 'Step decisions', done: decisions, available: Boolean(plan), pending: 'Available after an itinerary is ready' },
+    { key: 'review', icon: 'check', title: 'Personal review', done: allReady, available: review, pending: plan?.requirements_legacy ? 'Available after inputs are refreshed' : 'Available after step decisions and requirements are resolved' },
+    { key: 'journey', icon: 'shield', title: 'Locked', done: Boolean(plan?.locked), available: Boolean(plan?.locked), pending: 'Available after the organiser locks the plan' },
+  ] as const;
   return <nav aria-label="Itinerary stages" className="planning-stages">
-    <ol>{stages.map(stage => <li key={stage.key}>
-      {stage.available
-        ? <Button variant={tab === stage.key ? 'primary' : 'secondary'} aria-current={tab === stage.key ? 'step' : undefined} onClick={() => go(stage.key)}>
-          {stage.done && <span aria-label="Complete">✓</span>}{stage.title}
-        </Button>
-        : <span className="planning-stage-unavailable" title={stage.pending}>
-          {stage.done ? '✓ ' : ''}{stage.title}<small>{stage.pending}</small>
-        </span>}
-    </li>)}</ol>
+    <ol>{stages.map(stage => {
+      const label=<>
+        <ColorIcon name={stage.icon}/>
+        <span className="planning-stage-label">{stage.title}{!stage.available&&<small>{stage.pending}</small>}</span>
+        {stage.done&&<span className="planning-stage-complete" aria-hidden="true">✓</span>}
+      </>;
+      return <li key={stage.key}>
+        {stage.available
+          ? <Button variant={tab === stage.key ? 'primary' : 'secondary'} aria-label={stage.title}
+            aria-current={tab === stage.key ? 'step' : undefined} onClick={() => go(stage.key)}>{label}</Button>
+          : <span className="planning-stage-unavailable">{label}</span>}
+      </li>;
+    })}</ol>
   </nav>;
 }
 

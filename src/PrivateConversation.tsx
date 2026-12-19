@@ -3,12 +3,14 @@ import type { Workspace } from './backend';
 import type { FlowState } from './flowBackend';
 import { readableError } from './errors';
 import { Actions, Button, Card, Field, Note } from './ui';
+import { ColorIcon } from './ColorIcon';
 import { DateTimeField } from './DateTimeField';
 import { flowMoney, flowStamp, instant, localDate, suggestPlanningRequests, validatePersonal } from './privatePlanning';
 import type { PersonalInput,PlanningRequest } from './privatePlanning';
 import {PlanningRequestEditor} from './PlanningRequestEditor';
 
 const labels = ['Destination times', 'Budget', 'Preferences', 'Review your summary'];
+const sectionIcons = ['map-pin', 'wallet', 'spark', 'check'] as const;
 const summary = labels.length - 1;
 
 function initialInput(saved: FlowState['own'], windows: Workspace['windows']): PersonalInput {
@@ -116,7 +118,7 @@ export function PrivateConversation({ workspace, state, onAct, busy, onDone, vot
       <ol className="conversation-progress" aria-label="Private input sections">
         {labels.map((label, index) => <li key={label} aria-current={index === step ? 'step' : undefined}>
           <button type="button" disabled={busy || editingDates.length > 0} onClick={() => navigate(index)}>
-            <span>{index + 1}</span>{label}
+            <ColorIcon name={sectionIcons[index]}/>{label}
           </button>
         </li>)}
       </ol>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" fill="none">
+  <defs>
+    <linearGradient id="pjSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EEF4FF"/>
+      <stop offset="0.55" stop-color="#DCE8FF"/>
+      <stop offset="1" stop-color="#D4E4FF"/>
+    </linearGradient>
+    <linearGradient id="pjSea" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#3455FF"/>
+      <stop offset="1" stop-color="#608EFF"/>
+    </linearGradient>
+    <linearGradient id="pjFacade1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE1B8"/>
+      <stop offset="1" stop-color="#FFC78E"/>
+    </linearGradient>
+    <linearGradient id="pjFacade2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF0FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="150" rx="22" fill="url(#pjSky)"/>
+  <circle cx="298" cy="36" r="22" fill="#D4F568" fill-opacity="0.88"/>
+  <circle cx="298" cy="36" r="31" fill="#D4F568" fill-opacity="0.22"/>
+  <path d="M22 44a10 10 0 0 1 0-19 13 13 0 0 1 18-11 18 18 0 0 1 34 6 12 12 0 0 1 10 24Z" fill="#FFFFFF" fill-opacity="0.72"/>
+  <path d="M222 50a8 8 0 0 1 0-16 11 11 0 0 1 15-9 15 15 0 0 1 28 5 10 10 0 0 1 8 20Z" fill="#FFFFFF" fill-opacity="0.65"/>
+
+  <!-- Mandovi river -->
+  <path d="M0 108Q90 98 180 108T360 106V150H0Z" fill="url(#pjSea)"/>
+  <path d="M28 122h56M118 132h78M244 124h64" stroke="#B6CEFF" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Fontainhas-inspired facades -->
+  <path d="M36 108V60l28-14 28 14v48Z" fill="url(#pjFacade1)" stroke="#1E3477" stroke-width="1.4"/>
+  <rect x="46" y="72" width="12" height="18" rx="6" fill="#FFFFFF" stroke="#1E3477" stroke-width="1.2"/>
+  <rect x="68" y="72" width="12" height="18" rx="6" fill="#FFFFFF" stroke="#1E3477" stroke-width="1.2"/>
+  <path d="M92 108V54l32-12 32 12v54Z" fill="url(#pjFacade2)" stroke="#1E3477" stroke-width="1.4"/>
+  <rect x="104" y="68" width="12" height="22" rx="6" fill="#DCE8FF" stroke="#1E3477" stroke-width="1.2"/>
+  <rect x="128" y="68" width="12" height="22" rx="6" fill="#DCE8FF" stroke="#1E3477" stroke-width="1.2"/>
+  <path d="M30 60l34-16 30 14 30-16 38 15" stroke="#FF9B71" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Palm silhouette & dashed route -->
+  <path d="M206 108q4-28 12-46" stroke="#1D3373" stroke-width="3" stroke-linecap="round"/>
+  <path d="M218 62c-12-6-22-1-27 8m27-8c11-8 24-6 31 2m-31-2c-4-12-16-17-26-14m26 14c12 2 21 11 23 22" stroke="#1D3373" stroke-width="2.4" stroke-linecap="round"/>
+
+  <path d="M168 48Q226 18 294 58" stroke="#3455FF" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+  <g transform="translate(284 44)">
+    <path d="M10 24S1 14.5 1 8.8A9 9 0 0 1 19 8.8C19 14.5 10 24 10 24Z" fill="#D4F568" stroke="#141F42" stroke-width="1.4"/>
+    <circle cx="10" cy="8.8" r="2.8" fill="#141F42"/>
+  </g>
+</svg>

@@ -144,3 +144,17 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# Small newly mirrored UI assets and public documentation screenshots are ordinary Git blobs.
+/src/cloud-1.png -filter -diff -merge -text
+/src/cloud-2.png -filter -diff -merge -text
+/src/goa.png -filter -diff -merge -text
+/src/horizon.png -filter -diff -merge -text
+/src/terrain.png -filter -diff -merge -text
+/docs/landing.jpg -filter -diff -merge -text
+/docs/decisions.jpg -filter -diff -merge -text
+/docs/itinerary.jpg -filter -diff -merge -text
+/docs/bookings.jpg -filter -diff -merge -text
+/docs/expenses.jpg -filter -diff -merge -text
+/docs/signin.jpg -filter -diff -merge -text
+/docs/help.jpg -filter -diff -merge -text

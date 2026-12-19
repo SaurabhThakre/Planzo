@@ -1,28 +1,32 @@
-import {useEffect,useRef,useState} from 'react';
-import type {ReactNode} from 'react';
-import {Badge,Button,Card,Icon} from './ui';
+import {Children,isValidElement,useEffect,useId,useRef,useState} from 'react';
+import type {CSSProperties,ReactNode} from 'react';
+import {Card} from './ui';
+import {DotField,Logo} from './LandingPage';
+import {HelpIcon,HelpIllustration} from './HelpArtwork';
+import type {HelpIconName,HelpIllustrationName} from './HelpArtwork';
 import {InPlacePanel} from './InPlacePanel';
+import './helpExperience.css';
 
 export type HelpTopic='organise-trip'|'join-trip'|'private-input'|'itinerary-decisions'|'final-journey-booking'|'troubleshooting';
 
-const topics:{id:HelpTopic;label:string;summary:string;icon:string}[]=[
- {id:'organise-trip',label:'Organise a trip',summary:'Create the shared trip and invite travellers.',icon:'map'},
- {id:'join-trip',label:'Join a trip',summary:'Open an invitation and verify your email.',icon:'link'},
- {id:'private-input',label:'Private input',summary:'Confirm your own dates, budget and preferences.',icon:'lock'},
- {id:'itinerary-decisions',label:'Itinerary & decisions',summary:'Find the schedule, individual votes and personal review.',icon:'people'},
- {id:'final-journey-booking',label:'Final journey, Bookings & Payments',summary:'Use your locked schedule, record bookings and settle expenses.',icon:'plane'},
- {id:'troubleshooting',label:'Troubleshooting',summary:'Fix invitation, code and planning issues.',icon:'help'},
+const topics:{id:HelpTopic;label:string;summary:string;icon:HelpIconName;art:HelpIllustrationName}[]=[
+ {id:'organise-trip',label:'Organise a trip',summary:'Create the shared trip and invite travellers.',icon:'calendar',art:'suitcase'},
+ {id:'join-trip',label:'Join a trip',summary:'Open an invitation and verify your email.',icon:'link',art:'envelope'},
+ {id:'private-input',label:'Private input',summary:'Confirm your own dates, budget and preferences.',icon:'lock',art:'privacy-lock'},
+ {id:'itinerary-decisions',label:'Itinerary & decisions',summary:'Find the schedule, individual votes and personal review.',icon:'route',art:'folded-map'},
+ {id:'final-journey-booking',label:'Final journey, Bookings & Payments',summary:'Use your locked schedule, record bookings and settle expenses.',icon:'plane',art:'boarding-pass'},
+ {id:'troubleshooting',label:'Troubleshooting',summary:'Fix invitation, code and planning issues.',icon:'wrench',art:'troubleshooting'},
 ];
 
 const demoTopics=topics.map(topic=>topic.id==='final-journey-booking'
  ? {...topic,label:'Final journey & booking',summary:'Confirm the plan and use the final journey.'}
  : topic);
 
-const journey:{label:string;topic:HelpTopic;icon:string}[]=[
- {label:'Confirm private input',topic:'private-input',icon:'lock'},
- {label:'Review the itinerary',topic:'itinerary-decisions',icon:'map'},
- {label:'Resolve step decisions if needed',topic:'itinerary-decisions',icon:'people'},
- {label:'Confirm the plan',topic:'itinerary-decisions',icon:'check'},
+const journey:{label:string;topic:HelpTopic;icon:HelpIconName}[]=[
+ {label:'Confirm private input',topic:'private-input',icon:'sliders'},
+ {label:'Review the itinerary',topic:'itinerary-decisions',icon:'calendar'},
+ {label:'Resolve step decisions if needed',topic:'itinerary-decisions',icon:'route'},
+ {label:'Confirm the plan',topic:'itinerary-decisions',icon:'check-circle'},
  {label:'View Final journey',topic:'final-journey-booking',icon:'plane'},
 ];
 
@@ -35,40 +39,35 @@ export function ContextHelpLink({topic,children}:{topic:HelpTopic;children:React
 }
 
 function HelpHeroArt(){
- return <div className="help-hero-art" role="img" aria-label="Travel-guide illustration with a folded map, dotted route, compass and fictional ticket">
-  <svg viewBox="0 0 390 178" fill="none" xmlns="http://www.w3.org/2000/svg">
-   <path d="M34 34c39-20 85-22 126-4 35 15 76 17 112 5 33-11 67-4 84 20 18 25 11 61-14 82-30 25-75 16-112 16-42 0-79 19-123 10-53-10-84-47-73-89 4-16 12-29 23-40Z" fill="#EAF4EE"/>
-   <path d="M40 125c37-19 62-12 95 8 31 19 63 27 102 18 42-9 80-14 119 3v18H40v-47Z" fill="#F1E9DA"/>
-   <g stroke="#235A4D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m76 49 58-14 49 18 58-14v76l-58 14-49-18-58 14V49Z" fill="#fff"/>
-    <path d="M134 35v76m49-58v76"/>
-    <path d="M92 91c21-28 40 6 59-14 18-19 30 20 56-5" strokeDasharray="4 7"/>
-    <circle cx="91" cy="91" r="5" fill="#D76744" stroke="#fff" strokeWidth="3"/>
-    <path d="M203 72c0 8-10 17-10 17s-10-9-10-17a10 10 0 1 1 20 0Z" fill="#EAF4EE"/>
-    <circle cx="193" cy="72" r="3"/>
-    <circle cx="280" cy="73" r="29" fill="#fff"/>
-    <circle cx="280" cy="73" r="22"/>
-    <path d="m288 63-5 14-14 5 5-14 14-5Z" fill="#F1E9DA"/>
-    <path d="M280 46v5m0 44v5m-27-27h5m44 0h5"/>
-    <path d="M253 112h89l-7 43h-75l-7-43Z" fill="#fff"/>
-    <path d="M270 112v43m50-43v43M281 126h27m-27 10h18"/>
-   </g>
-   <text x="277" y="148" fill="#235A4D" fontFamily="Inter, sans-serif" fontSize="8" fontWeight="700">PLANZO PASS</text>
-  </svg>
+ return <div className="help-hero-art" aria-hidden="true">
+  <HelpIllustration name="cloud" className="help-art-cloud help-art-cloud-back"/>
+  <HelpIllustration name="globe" className="help-art-globe"/>
+  <HelpIllustration name="folded-map" className="help-art-map"/>
+  <HelpIllustration name="cloud" className="help-art-cloud help-art-cloud-front"/>
+  <HelpIllustration name="compass" className="help-art-compass"/>
+  <HelpIllustration name="boarding-pass" className="help-art-pass"/>
  </div>;
 }
 
+function HelpRoute({merge=false}:{merge?:boolean}){
+ return merge?<svg viewBox="0 0 40 84" className="help-journey-merge" fill="none" aria-hidden="true">
+  <path d="M1 11h9a10 10 0 0 1 10 10v11a10 10 0 0 0 10 10h8M1 73h9a10 10 0 0 0 10-10V52a10 10 0 0 1 10-10"/>
+ </svg>:<svg viewBox="0 0 30 12" className="help-route-connector" fill="none" aria-hidden="true">
+  <path d="M1 6h25"/><path className="help-route-tip" d="m23 2 4 4-4 4"/>
+ </svg>;
+}
+
 function GuideVisual({kind,demo=false}:{kind:'join'|'decisions'|'fixes';demo?:boolean}){
- const data={
+ const data=({
   join:{caption:'Invitation to verified membership',label:'Illustrated flow: open a fictional invitation link, receive an email code, then verify and join.',steps:[['link','Invitation link','Open the shared link'],['mail','Email code','Use the newest message'],['check','Verified','Join the trip']]},
-  decisions:{caption:'Read the plan, resolve choices, then review',label:demo?'Illustrated flow: read the Goa schedule in Plan, vote in Decisions, then review and respond.':'Illustrated flow: read the schedule in Itinerary, resolve choices in Step decisions, then return to Itinerary to review.',steps:[['map',demo?'Plan':'Itinerary','Check the route and estimates'],['people',demo?'Decisions':'Step decisions','Compare and vote on one stop'],['check',demo?'Review and respond':'Back to Itinerary',demo?'Respond to the current plan':'Review and lock the current version']]},
+  decisions:{caption:'Read the plan, resolve choices, then review',label:demo?'Illustrated flow: read the Goa schedule in Plan, vote in Decisions, then review and respond.':'Illustrated flow: read the schedule in Itinerary, resolve choices in Step decisions, then return to Itinerary to review.',steps:[['map',demo?'Plan':'Itinerary','Check the route and estimates'],['users',demo?'Decisions':'Step decisions','Compare and vote on one stop'],['check',demo?'Review and respond':'Back to Itinerary',demo?'Respond to the current plan':'Review and lock the current version']]},
   fixes:{caption:'Three cues to check first',label:'Troubleshooting cues: request a fresh invitation link, use the newest email code, and check estimate assumptions before proceeding.',steps:[['link','Link','Ask for a fresh active invite'],['clock','Code','Use the newest email code'],['wallet','Estimate','Read prices and assumptions']]},
- }[kind];
+ } as const)[kind];
  return <figure className={'help-flow-figure '+(kind==='fixes'?'three-cues':'')}>
   <figcaption><strong>Illustrated guide</strong> · {data.caption}</figcaption>
   <div className="help-visual-flow" role="img" aria-label={data.label}>
    {data.steps.map(([icon,title,copy],index)=><div className="help-visual-stage" key={title}>
-    <span className="help-visual-icon"><Icon name={icon}/></span>
+    <span className="help-visual-icon"><HelpIcon name={icon}/></span>
     <span><strong>{title}</strong><small>{copy}</small></span>
     {index<data.steps.length-1&&<span className="help-route-arrow" aria-hidden="true">→</span>}
    </div>)}
@@ -76,12 +75,12 @@ function GuideVisual({kind,demo=false}:{kind:'join'|'decisions'|'fixes';demo?:bo
  </figure>;
 }
 
-function HelpNote({icon,title,children}:{icon:string;title:string;children:ReactNode}){
- return <div className="help-privacy"><span className="help-note-icon"><Icon name={icon}/></span><div><strong>{title}</strong><p>{children}</p></div></div>;
+function HelpNote({icon,title,children}:{icon:HelpIconName;title:string;children:ReactNode}){
+ return <div className="help-privacy"><span className="help-note-icon"><HelpIcon name={icon}/></span><div><strong>{title}</strong><p>{children}</p></div></div>;
 }
 
 function Question({children}:{children:ReactNode}){
- return <span className="help-question"><Icon name="help"/>{children}</span>;
+ return <span className="help-question"><HelpIcon name="help"/>{children}</span>;
 }
 
 function ExampleFigure({kind}:{kind:'invite'|'private'}){
@@ -89,23 +88,21 @@ function ExampleFigure({kind}:{kind:'invite'|'private'}){
  return <figure className="help-figure">
   <figcaption><strong>Illustrated example</strong> · Fictional shared trip · {invite?'Open the invitation panel from Share.':'Open and confirm your own private input.'}</figcaption>
   <div className="help-mock" role="img" aria-label={invite?'Illustration of the Invite your friends card':'Illustration of the shared trip navigation and private input guide'}>
-   <div className="help-mock-bar"><Icon brand/><span>Planzo</span><span className="help-mock-pill">{invite?'Overview → Share':'Shared trips'}</span></div>
+   <div className="help-mock-bar"><Logo/><span className="help-mock-pill">{invite?'Overview → Share':'Shared trips'}</span></div>
    {invite?<div className="help-mock-card">
-    <span className="help-callout" aria-hidden="true">1</span><h3><Icon name="people"/>Invite your friends</h3>
+    <span className="help-callout" aria-hidden="true">1</span><h3><HelpIcon name="users"/>Invite your friends</h3>
     <p>Friends verify their email with a code.</p><span className="help-mock-button">Create invitation link</span>
-    <div className="help-mock-field"><span><Icon name="link"/>Invitation link</span><span>Available after you create it</span></div>
+    <div className="help-mock-field"><span><HelpIcon name="link"/>Invitation link</span><span>Available after you create it</span></div>
     <span className="help-callout second" aria-hidden="true">2</span>
    </div>:<>
     <div className="help-mock-tabs"><span>Overview</span><span>Itinerary</span><span className="selected">My private input</span><span className="help-callout" aria-hidden="true">1</span></div>
-    <div className="help-mock-card"><h3><Icon name="lock"/>Your private planning guide</h3>
+    <div className="help-mock-card"><h3><HelpIcon name="lock"/>Your private planning guide</h3>
      <div className="help-mock-steps"><span>1 · Destination times</span><span>2 · Whole-trip budget</span><span>3 · Places and interests</span></div>
      <span className="help-mock-button">Confirm my private summary</span><span className="help-callout second" aria-hidden="true">2</span>
     </div>
    </>}
   </div>
-  <ol className="help-callout-copy">
-   {invite?<><li><strong>Select Share on Overview.</strong> This opens the “Invite your friends” panel.</li><li><strong>Select “Create invitation link”.</strong> Copy the newly shown link and share it yourself.</li></>:<><li><strong>Select “My private input”.</strong> This opens only your own planning guide.</li><li><strong>Complete all six steps.</strong> Review, then select “Confirm my private summary”.</li></>}
-  </ol>
+  {!invite&&<ol className="help-callout-copy"><li><strong>Select “My private input”.</strong> This opens only your own planning guide.</li><li><strong>Complete all six steps.</strong> Review, then select “Confirm my private summary”.</li></ol>}
  </figure>;
 }
 
@@ -113,10 +110,10 @@ function Guide({topic,shell}:{topic:HelpTopic;shell:'shared'|'demo'}){
  switch(topic){
   case'organise-trip':return <>
    <p className="help-lede">Start with the shared dates and destination, then invite each traveller to contribute as themselves.</p>
-   {shell==='demo'?<ol><li>Select <strong>Create another trip</strong> and complete the trip basics.</li><li>On <strong>Invite your friends</strong>, select <strong>Copy invite link</strong> or <strong>Preview friend invitation</strong>.</li><li>Use fictional information for the sample invitation and any traveller details.</li></ol>:<>
-    <ol><li>Select <strong>Create a trip</strong> and complete the trip basics.</li><li>On <strong>Overview</strong>, select <strong>Share</strong> to open <strong>Invite your friends</strong>.</li><li>Select <strong>Create invitation link</strong>, then <strong>Copy invitation</strong>.</li><li>Share the link with the people you want to invite.</li></ol>
+   {shell==='demo'?<ol><li>Select <strong>Create another trip</strong> and complete the trip basics.</li><li>On <strong>Invite your friends</strong>, select <strong>Copy invite link</strong> or <strong>Preview friend invitation</strong>.</li><li>Use fictional information for the sample invitation and any traveller details.</li></ol>:<div className="help-organise-guide">
+    <ol className="help-guide-steps" role="list"><li>Select <strong>Create a trip</strong> and complete the trip basics.</li><li>On <strong>Overview</strong>, select <strong>Share</strong> to open <strong>Invite your friends</strong>.</li><li>Select <strong>Create invitation link</strong>, then <strong>Copy invitation</strong>.</li><li>Share the link with the people you want to invite.</li></ol>
     <ExampleFigure kind="invite"/>
-   </>}
+   </div>}
    <details><summary><Question>Can I reuse an invitation?</Question></summary><p>{shell==='demo'?'Sample invitations work in the browser where the trip is saved while the invitation is active.':'Use it while it is active and before its expiry. The organiser can revoke it and create a new link through Share.'}</p></details>
   </>;
   case'join-trip':return shell==='demo'?<>
@@ -186,47 +183,124 @@ function Guide({topic,shell}:{topic:HelpTopic;shell:'shared'|'demo'}){
  }
 }
 
+function guideText(node:ReactNode):string {
+ return Children.toArray(node).map(child=>{
+  if(typeof child==='string'||typeof child==='number')return String(child);
+  if(isValidElement<{children?:ReactNode}>(child))return guideText(child.props.children);
+  return '';
+ }).join(' ');
+}
+
+function HelpSearch({helpTopics,shell,onChoose}:{helpTopics:typeof topics;shell:'shared'|'demo';onChoose:(topic:HelpTopic)=>void}){
+ const [query,setQuery]=useState('');
+ const searchId=useId();
+ const input=useRef<HTMLInputElement>(null);
+ const tokens=query.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu)??[];
+ const results=tokens.length?helpTopics.map(topic=>{
+  const lead=(topic.label+' '+topic.summary).toLocaleLowerCase();
+  const full=lead+' '+guideText(Guide({topic:topic.id,shell})).toLocaleLowerCase();
+  const score=tokens.every(token=>full.includes(token))?1+tokens.filter(token=>lead.includes(token)).length:0;
+  return {topic,score};
+ }).filter(result=>result.score>0).sort((a,b)=>b.score-a.score):[];
+ const pick=(topic:HelpTopic)=>{setQuery('');onChoose(topic);};
+ return <form className="help-search" role="search" aria-label="Search Help" onSubmit={event=>{
+  event.preventDefault();
+  if(results.length)pick(results[0].topic.id);
+ }}>
+  <label className="zsr" htmlFor={searchId}>Search help topics</label>
+  <div className="help-search-input"><HelpIcon name="search"/><input id={searchId} ref={input} type="search" placeholder="Search help topics" value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{
+   if(event.key==='Escape'&&query){event.preventDefault();event.stopPropagation();setQuery('');}
+  }}/>{query&&<button type="button" className="help-search-clear" aria-label="Clear search" onClick={()=>{setQuery('');input.current?.focus();}}>×</button>}</div>
+  {query.trim()&&<div className="help-search-results">
+   <p role="status">{results.length?`${results.length} ${results.length===1?'guide':'guides'} found`:'No guides found. Try an invitation, code or booking.'}</p>
+   {results.length>0&&<ul>{results.map(({topic})=><li key={topic.id}><button type="button" onClick={()=>pick(topic.id)}><span><strong>{topic.label}</strong><small>{topic.summary}</small></span><HelpIcon name="arrow-right"/></button></li>)}</ul>}
+  </div>}
+ </form>;
+}
+
+function PathButton({icon,label,active,onSelect}:{icon:HelpIconName;label:string;active:boolean;onSelect:()=>void}){
+ return <button type="button" aria-pressed={active} onClick={onSelect}><HelpIcon name={icon}/>{label}</button>;
+}
+
 export function HelpPage({initialTopic='organise-trip',shell,onReturn,onSelect,allowWalkthrough=true}:{initialTopic?:string;shell:'shared'|'demo';onReturn:()=>void;onSelect?:(topic:HelpTopic)=>void;allowWalkthrough?:boolean}){
  const helpTopics=shell==='demo'?demoTopics:topics;
  const valid=helpTopics.some(x=>x.id===initialTopic)?initialTopic as HelpTopic:'organise-trip';
  const linkedWalkthrough=allowWalkthrough&&initialTopic==='walkthrough';
- const [selected,setSelected]=useState<HelpTopic>(valid),[walkthrough,setWalkthrough]=useState(linkedWalkthrough),article=useRef<HTMLElement>(null);
- const walkthroughTrigger=useRef<HTMLButtonElement>(null);
+ const [selected,setSelected]=useState<HelpTopic>(valid),[walkthrough,setWalkthrough]=useState(linkedWalkthrough);
+ const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const article=useRef<HTMLElement>(null),walkthroughTrigger=useRef<HTMLButtonElement>(null);
+ const titleId=useId(),articleTitleId=useId();
+ const activeIndex=helpTopics.findIndex(topic=>topic.id===selected);
+ const activeTopic=helpTopics[activeIndex];
  useEffect(()=>setSelected(valid),[valid]);
  useEffect(()=>setWalkthrough(linkedWalkthrough),[linkedWalkthrough]);
- const closeWalkthrough=()=>{
+ useEffect(()=>{
+  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const sync=()=>setReduced(preference.matches);
+  preference.addEventListener('change',sync);
+  return()=>preference.removeEventListener('change',sync);
+ },[]);
+ function closeWalkthrough(){
   setWalkthrough(false);
   if(linkedWalkthrough){
    onSelect?.(selected);
    requestAnimationFrame(()=>walkthroughTrigger.current?.focus());
   }
- };
- const select=(topic:HelpTopic,scroll=true)=>{setSelected(topic);onSelect?.(topic);if(scroll)requestAnimationFrame(()=>article.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}));};
- return <div className="help-page">
-  <section className="help-intro" aria-labelledby="help-title">
+ }
+ function select(topic:HelpTopic,focusArticle=false){
+  setSelected(topic);
+  onSelect?.(topic);
+  requestAnimationFrame(()=>{
+   if(focusArticle)article.current?.focus({preventScroll:true});
+   article.current?.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+  });
+ }
+ return <div className="help-page help-v5">
+  <DotField stopped={reduced} surface=".help-v5"/>
+  <section className="help-intro" aria-labelledby={titleId}>
    <div className="help-intro-copy">
-    <div className="help-return"><button type="button" className="context-help-link context-help-button" onClick={onReturn}>← Return to Planzo</button></div>
-    <h1 id="help-title">Help &amp; documentation</h1>
+    <div className="help-return"><button type="button" className="context-help-link context-help-button" onClick={onReturn}><HelpIcon name="arrow-left"/>Return to Planzo</button></div>
+    <h1 id={titleId}>Help &amp; <span>documentation</span></h1>
     <p>Find guides for each step of your trip.</p>
+    <div className="help-intro-actions">
+     <HelpSearch helpTopics={helpTopics} shell={shell} onChoose={topic=>select(topic,true)}/>
+    </div>
    </div>
    <HelpHeroArt/>
   </section>
-  {walkthrough&&<InPlacePanel title="Three steps through Planzo" onClose={closeWalkthrough}><ol className="walkthrough-steps"><li><span>1</span><div><h3>My private input</h3><p>Open My private input, complete your own dates, whole-trip budget and preferences, then confirm your summary.</p></div></li><li><span>2</span><div><h3>{shell==='demo'?'Plan':'Itinerary'}</h3><p>Select a day to read its schedule. Open a pending stop and choose View decision to compare the options.</p></div></li><li><span>3</span><div><h3>Review the plan</h3><p>{shell==='demo'?'Return to Plan and select Review and respond for the current version.':'Return to Itinerary and open Review and lock this itinerary to check your estimate and confirm your personal review.'}</p></div></li></ol></InPlacePanel>}
+  {walkthrough&&<InPlacePanel title="Three steps through Planzo" className="help-walkthrough-panel" onClose={closeWalkthrough}><ol className="walkthrough-steps"><li><span>1</span><div><h3>My private input</h3><p>Open My private input, complete your own dates, whole-trip budget and preferences, then confirm your summary.</p></div></li><li><span>2</span><div><h3>{shell==='demo'?'Plan':'Itinerary'}</h3><p>Select a day to read its schedule. Open a pending stop and choose View decision to compare the options.</p></div></li><li><span>3</span><div><h3>Review the plan</h3><p>{shell==='demo'?'Return to Plan and select Review and respond for the current version.':'Return to Itinerary and open Review and lock this itinerary to check your estimate and confirm your personal review.'}</p></div></li></ol></InPlacePanel>}
   <Card className="help-map">
    <div className="help-map-heading">
-    <h2>Your Planzo journey</h2>
-    {allowWalkthrough && <button type="button" className="context-help-link context-help-button" ref={walkthroughTrigger} onClick={() => setWalkthrough(true)}>Three-step walkthrough</button>}
+    <div className="help-journey-title"><span className="help-icon-tile"><HelpIcon name="route"/></span><h2>Your Planzo journey</h2></div>
+    {allowWalkthrough&&<button type="button" className="help-walkthrough-action" ref={walkthroughTrigger} onClick={()=>setWalkthrough(true)}>Three-step walkthrough <HelpIcon name="arrow-right"/></button>}
    </div>
-   <div className="help-starts">
-    <div className={selected==='organise-trip'?'selected':''}><div className="help-branch-heading"><span className="help-icon-tile"><Icon name="map"/></span><span><strong>Organiser</strong><small>Set the shared starting point</small></span></div><div className="help-path"><button aria-pressed={selected==='organise-trip'} onClick={()=>select('organise-trip')}><Icon name="calendar"/>Create a trip</button><span aria-hidden="true">→</span><button aria-pressed={selected==='organise-trip'} onClick={()=>select('organise-trip')}><Icon name="people"/>Invite travellers</button></div></div>
-    <div className={selected==='join-trip'?'selected':''}><div className="help-branch-heading"><span className="help-icon-tile sand"><Icon name="people"/></span><span><strong>Traveller</strong><small>Join as yourself</small></span></div><div className="help-path"><button aria-pressed={selected==='join-trip'} onClick={()=>select('join-trip')}><Icon name="link"/>Open the invite</button><span aria-hidden="true">→</span><button aria-pressed={selected==='join-trip'} onClick={()=>select('join-trip')}><Icon name="mail"/>Verify your email</button></div></div>
+   <div className="help-journey-steps">
+    <div className="help-starts">
+     <div className={selected==='organise-trip'?'selected':''}>
+      <div className="help-branch-heading"><span className="help-icon-tile"><HelpIcon name="users"/></span><strong>Organiser</strong></div>
+      <div className="help-path"><PathButton active={selected==='organise-trip'} icon="calendar" label="Create a trip" onSelect={()=>select('organise-trip')}/><HelpRoute/><PathButton active={selected==='organise-trip'} icon="users" label="Invite travellers" onSelect={()=>select('organise-trip')}/></div>
+     </div>
+     <div className={selected==='join-trip'?'selected':''}>
+      <div className="help-branch-heading"><span className="help-icon-tile sand"><HelpIcon name="users"/></span><strong>Traveller</strong></div>
+      <div className="help-path"><PathButton active={selected==='join-trip'} icon="link" label="Open the invite" onSelect={()=>select('join-trip')}/><HelpRoute/><PathButton active={selected==='join-trip'} icon="mail" label="Verify your email" onSelect={()=>select('join-trip')}/></div>
+     </div>
+    </div>
+    <HelpRoute merge/>
+    <div className="help-flow-label"><span aria-hidden="true"/><strong>Shared journey</strong><span aria-hidden="true"/></div>
+    <div className="help-shared-path" role="group" aria-label="Shared journey">{journey.map((step,index)=><div key={step.label}>
+     <button type="button" aria-pressed={selected===step.topic} onClick={()=>select(step.topic)}><HelpIcon name={step.icon}/><span className="help-step-label">{step.label}</span></button>
+     {index<journey.length-1&&<HelpRoute/>}
+    </div>)}</div>
    </div>
-   <div className="help-flow-label"><span aria-hidden="true"></span><strong>Then everyone follows the shared sequence</strong><span aria-hidden="true"></span></div>
-   <div className="help-shared-path" aria-label="Shared journey">{journey.map((step,index)=><div key={step.label}><button aria-pressed={selected===step.topic} onClick={()=>select(step.topic)}><span className="help-step-number">{index+1}</span><Icon name={step.icon}/><span className="help-step-label">{step.label}</span></button>{index<journey.length-1&&<span className="help-route-connector" aria-hidden="true">→</span>}</div>)}</div>
   </Card>
   <div className="help-content">
-   <nav className="help-topics" aria-label="Help topics"><span className="eyebrow">TOPICS</span>{helpTopics.map(topic=><button key={topic.id} className={selected===topic.id?'active':''} aria-current={selected===topic.id?'page':undefined} onClick={()=>select(topic.id)}><span className="help-topic-icon"><Icon name={topic.icon}/></span><span className="help-topic-copy"><strong>{topic.label}</strong><span>{topic.summary}</span></span></button>)}</nav>
-   <article className="card help-article" ref={article} tabIndex={-1}><div className="help-article-heading"><span className="help-heading-icon"><Icon name={helpTopics.find(x=>x.id===selected)!.icon}/></span><div><Badge tone="positive">Guide</Badge><h2>{helpTopics.find(x=>x.id===selected)!.label}</h2></div></div><Guide topic={selected} shell={shell}/></article>
+   <nav className="help-topics" aria-label="Help topics" style={{'--topic-index':activeIndex} as CSSProperties}>{helpTopics.map(topic=><button type="button" key={topic.id} className={selected===topic.id?'active':''} aria-current={selected===topic.id?'page':undefined} onClick={()=>select(topic.id)}><span className="help-topic-icon"><HelpIcon name={topic.icon}/></span><span className="help-topic-copy"><strong>{topic.label}</strong><span>{topic.summary}</span></span><span className="help-topic-chevron"><HelpIcon name="chevron-right"/></span></button>)}</nav>
+   <article className="card help-article" key={selected} ref={article} tabIndex={-1} aria-labelledby={articleTitleId}>
+    <div className="help-article-heading"><span className="help-heading-icon"><HelpIcon name={activeTopic.icon}/></span><h2 id={articleTitleId}>{activeTopic.label}</h2>
+     <div className="help-topic-art" aria-hidden="true"><HelpIllustration name={activeTopic.art}/>{selected==='final-journey-booking'&&shell==='shared'&&<HelpIllustration name="payments" className="help-payments-art"/>}</div>
+    </div>
+    <Guide topic={selected} shell={shell}/>
+   </article>
   </div>
  </div>;
 }
