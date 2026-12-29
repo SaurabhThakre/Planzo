@@ -18,7 +18,18 @@ export function validateContextualChoice(raw:unknown,refs:FlowRef[]):ContextualC
 }
 export function contextualStepRef(step:FlowStep,refs:FlowRef[]){return refs.find(r=>r.id===(step.kind==='activity'?step.ref:step.route_ref|| (step.ref===step.kind?step.detail_ref:undefined)));}
 export function contextualMealName(start:string){const hour=new Date(Date.parse(start)+19800000).getUTCHours();return hour<11?'Breakfast':hour<16?'Lunch':'Dinner';}
-export function contextualStepLabel(step:FlowStep,refs:FlowRef[]){const r=contextualStepRef(step,refs);if(r?.route_item&&!(step.kind==='rest'&&r.route_item.category!=='rest'))return r.title;if(r&&step.kind==='food')return contextualMealName(step.start)+' · '+r.location;return r?.title||(step.kind==='activity'?(refs.find(r=>r.id===step.ref)?.title||'Free time / rest'):step.kind==='food'?'Meal break and local arrangements':step.kind==='stay'?'Stay / overnight rest':'Free time / rest');}
+export function contextualStepLabel(step:FlowStep,refs:FlowRef[]){
+ const r=contextualStepRef(step,refs);
+ if(step.ref.endsWith('_alternative')){
+  const area=r?.route_item&&r.location?' · '+r.location:'';
+  if(step.ref==='food_alternative')return r?.route_item?'Alternative '+contextualMealName(step.start).toLowerCase()+area:'Meal break and local arrangements';
+  if(step.ref==='stay_alternative')return r?.route_item?'Alternative stay'+area:'Stay / overnight rest';
+  return r?.route_item?'Alternative free time / rest'+area:'Free time / rest';
+ }
+ if(r?.route_item&&!(step.kind==='rest'&&r.route_item.category!=='rest'))return r.title;
+ if(r&&step.kind==='food')return contextualMealName(step.start)+' · '+r.location;
+ return r?.title||(step.kind==='activity'?(refs.find(r=>r.id===step.ref)?.title||'Free time / rest'):step.kind==='food'?'Meal break and local arrangements':step.kind==='stay'?'Stay / overnight rest':'Free time / rest');
+}
 
 export type PriceRangeINR={low_inr:number;high_inr:number;assumptions:string};
 export type PricedChoice={version:2;currency:'INR';items:(ContextualItem&{price:PriceRangeINR})[];conflicts:{a:string;b:string}[];essentials:{meal:PriceRangeINR;stay:PriceRangeINR;local_travel:PriceRangeINR;fees:PriceRangeINR}};

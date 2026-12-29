@@ -4,7 +4,12 @@ import { stayRateRequest } from './stayRates';
 import { StayRatePanel } from './StayRatePanel';
 import { publishedLocalFare } from './localTransportFare';
 export function ContextualStepDetails({step,refs,collapsed=false}:{step:FlowStep;refs:FlowRef[];collapsed?:boolean}){
- const r=contextualStepRef(step,refs);if(!r?.description||step.kind==='rest'&&r.route_item&&r.route_item.category!=='rest')return null;
+ const r=contextualStepRef(step,refs);
+ if(step.ref.endsWith('_alternative')){
+  const revised=<div className="stack">{r?.location&&<p className="caption"><strong>Where:</strong> {r.location}</p>}<p>{step.ref==='food_alternative'?'Alternative meal arrangement agreed by group vote. Choose and verify a suitable restaurant or menu in this area.':step.ref==='stay_alternative'?'Alternative stay arrangement agreed by group vote. Choose and verify a suitable property in this area before booking.':'Alternative free time or local break agreed by group vote.'}</p></div>;
+  return collapsed?<details className="journey-stop-details"><summary>Stop details</summary>{revised}</details>:revised;
+ }
+ if(!r?.description||step.kind==='rest'&&r.route_item&&r.route_item.category!=='rest')return null;
  const details = <div className="stack">{r.location&&<p className="caption"><strong>Where:</strong> {r.location}</p>}{step.kind==='food'&&!r.route_item&&<p className="caption">Choose a {contextualMealName(step.start).toLowerCase()}-appropriate meal using this shared cuisine and dietary brief. Menu and provider still need checking.</p>}<p>{r.description}</p>{r.needs_confirmation&&<p className="notice">Suggested interpretation: check that this is the place or activity you meant. Any change after agreement needs a fresh review.</p>}</div>;
  return collapsed&&!r.needs_confirmation
   ? <details className="journey-stop-details"><summary>Stop details</summary>{details}</details>

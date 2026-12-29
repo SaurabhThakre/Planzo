@@ -1,9 +1,12 @@
 import{destinationDay}from'./routePlanning';
+import {decisionOptionLabel,requiredTurnout,stepConcernOptions} from './votingRules';
 import {useEffect,useId,useState} from 'react';
 import type {FlowPoll} from './flowBackend';
 import type {FlowStep} from './privatePlanning';
 import {Badge,Button,ItineraryTypeBadge} from './ui';
 import {flowStamp} from './privatePlanning';
+
+export {decisionOptionLabel,requiredTurnout,stepConcernOptions};
 
 type Decision=Pick<FlowPoll,'step_id'|'mode'|'options'|'status'>;
 type Names=(ref:string)=>string;
@@ -34,30 +37,37 @@ export function StepDecisionView({ poll, step, planStart, version, planId, total
 }) {
  const [choice,setChoice]=useState(poll.own_ballot?.choice||'');
  const [ack,setAck]=useState(false);
- useEffect(()=>setChoice(poll.own_ballot?.choice||''),[poll.own_ballot?.revision]);
+ useEffect(()=>setChoice(poll.own_ballot?.choice||''),[poll.id,poll.own_ballot?.choice,poll.own_ballot?.revision]);
  useEffect(()=>setAck(false),[planId]);
- const open=poll.status==='open', active=open||poll.status==='unresolved';
+ const open=poll.status==='open';
  const expired=Date.parse(poll.deadline)<=Date.now();
- const enough=poll.responded*2>=total;
+ const canVote=(open||(poll.status==='unresolved'&&!poll.result?.blocked_reason))&&!expired;
+ const quorum=requiredTurnout(total);
+ const enough=poll.responded>=quorum;
+ const badgeLabel=open&&expired?'Voting ended · awaiting close':{open:'Open vote',closed:'Resolved',unresolved:'Needs another decision',stale:'Earlier vote'}[poll.status];
  const submit=(action:string,payload:Record<string,unknown>)=>void act(action,payload).catch(()=>{});
  return <section className="flow-poll step-decision compact-vote">
   <div className="actions">
-   <Badge tone={poll.status==='closed'?'positive':'pending'}>{{open:'Open vote',closed:'Resolved',unresolved:'Needs another decision',stale:'Earlier vote'}[poll.status]}</Badge>
+   <Badge tone={poll.status==='closed'?'positive':'pending'}>{badgeLabel}</Badge>
    <h3>{step?name(step.ref):poll.step_id.replace('step_','Step ')}</h3>
    {poll.own_ballot&&<Badge tone="positive">✓ Vote saved</Badge>}
   </div>
   <StepDecisionDetails poll={poll} step={step} version={organiser?version:0} planStart={planStart} name={name}/>
   <p className="small"><time dateTime={poll.deadline}>{flowStamp(poll.deadline)} IST</time> · {poll.responded} of {total} voted</p>
   {poll.concern_note&&<p className="small preserve-lines"><strong>{poll.concern_shared?'Shared with organiser':'Your private note'}</strong><br/>{poll.concern_note}</p>}
-  {open&&eligible&&<fieldset className="auth-fields" disabled={busy||!step||expired}>
+  {open&&expired&&<p className="decision-missing">Voting time ended. {organiser?'Close this vote to record the outcome, or extend the deadline below.':'Waiting for the organiser to close this vote or extend the deadline.'}</p>}
+  {canVote&&eligible&&<fieldset className="auth-fields" disabled={busy||!step}>
    <StepBallotChoices poll={poll} name={name} value={choice} onChange={setChoice}/>
-   <Button disabled={!choice||choice===poll.own_ballot?.choice} onClick={()=>submit('vote',{poll_id:poll.id,choice,expected_ballot_revision:poll.own_ballot?.revision||0})}>Save vote</Button>
+   <Button disabled={!choice||choice===poll.own_ballot?.choice} onClick={()=>submit('vote',{poll_id:poll.id,choice,expected_ballot_revision:poll.own_ballot?.revision||0})}>{poll.own_ballot?'Update vote':'Save vote'}</Button>
   </fieldset>}
-  {organiser&&active&&<>
+  {organiser&&open&&<>
    <Button variant="secondary" disabled={busy||!step||(!enough&&!expired)} onClick={()=>submit('close_poll',{poll_id:poll.id})}>Close vote</Button>
-   {!enough&&!expired&&<p className="caption">Close after {Math.ceil(total/2)} travellers vote, or when voting ends.</p>}
+   {!enough&&!expired&&<p className="caption">Close after {quorum} {quorum===1?'traveller votes':'travellers vote'}, or when voting ends.</p>}
   </>}
-  {!open&&poll.result&&<p>{poll.result.winner?'Result · '+name(poll.result.winner):'No winner. The organiser can revise the itinerary.'}</p>}
+  {!open&&poll.result&&<div className="decision-outcome">
+   <p><strong>{poll.result.winner?'Result · '+name(poll.result.winner):poll.result.blocked_reason||(poll.status==='unresolved'&&!expired?'Tie vote. Another traveller can vote above to break the tie, or the organiser can revise the itinerary.':'No winner. The organiser can revise the itinerary.')}</strong></p>
+   <p className="caption">Final tally · {poll.options.map(ref=>name(ref)+': '+(poll.result?.counts[ref]??0)).join(' · ')}{poll.result.abstain>0?' · Abstain: '+poll.result.abstain:''}</p>
+  </div>}
   {poll.own_requirement&&!poll.personal_resolved&&['closed','stale'].includes(poll.status)&&<>
    <label className="check"><input type="checkbox" checked={ack} disabled={busy} onChange={e=>setAck(e.target.checked)}/>I accept the current outcome of my requirement.</label>
    <Button disabled={busy||!ack} onClick={()=>submit('resolve_personal',{poll_id:poll.id,plan_id:planId,acknowledged:true})}>Resolve my requirement</Button>

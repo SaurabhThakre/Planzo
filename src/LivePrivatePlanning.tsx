@@ -23,7 +23,7 @@ import {RepriceStayForm} from './RepriceStayForm';
 import {repriceStay} from './repriceStay';
 import {Button,Card,Actions,Badge,ItineraryTypeBadge,Field,Note} from './ui';
 import {DateTimeField} from './DateTimeField';
-import {StepDecisionView} from './StepDecisionDetails';
+import {StepDecisionView,decisionOptionLabel,stepConcernOptions} from './StepDecisionDetails';
 import {flowMoney,flowStamp,localDate} from './privatePlanning';
 import{contextualStepLabel}from'./contextualPlanning';
 import{ContextualStepDetails}from'./ContextualStepDetails';
@@ -52,18 +52,11 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
  const [editingPlan,setEditingPlan]=useState(false);useEffect(()=>setEditingPlan(tab==='plan'&&target==='edit'),[state?.plan?.id,target,tab]);
  const itineraryDay=useState('');
  const [mapStep,setMapStep]=useState('');
- const watchedVote=useRef(false);
- useEffect(()=>{
-  if(tab!=='voting'||target){watchedVote.current=false;return;}
-  if(!state)return;
-  const progress=planningProgress(state);
-  if(watchedVote.current&&progress.review&&!progress.plan?.locked)go('review');
-  watchedVote.current=Boolean(progress.plan&&!progress.review);
- },[state,tab,target]);
  const mounted=useRef(true),inflight=useRef(false),readSequence=useRef(0),request=useRef<{signature:string;id:string}|null>(null);
  const organiser=w.members.some(m=>m.id===userId&&m.role==='organiser'),included=w.members.some(m=>m.id===userId&&m.included);
  async function load(){const sequence=++readSequence.current;const s=await flowApi('get',{trip_id:w.trip.id});if(mounted.current&&sequence===readSequence.current)setState(s);}
  useEffect(()=>{setReviewAck(false);},[state?.plan?.id,state?.stamp]);
+ useEffect(()=>{setDeadline(localDate(state?.response_deadline||w.trip.response_deadline));setDeadlineAck(false);},[state?.response_deadline,w.trip.response_deadline]);
  useEffect(()=>{
   mounted.current=true;
   void load().catch(e=>mounted.current&&setError(readableError(e)));
@@ -71,7 +64,7 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
  },[w.trip.id,userId]);
  useEffect(()=>{
   const refresh=()=>{if(document.visibilityState==='visible'&&!inflight.current)void load().catch(e=>mounted.current&&setError(readableError(e)));};
-  const timer=window.setInterval(refresh,['plan','journey'].includes(tab)?5000:15000);
+  const timer=window.setInterval(refresh,['plan','voting','review','journey'].includes(tab)?5000:15000);
   window.addEventListener('focus',refresh);
   document.addEventListener('visibilitychange',refresh);
   return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
@@ -82,11 +75,10 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
   inflight.current=true;readSequence.current++;setBusy(true);setError('');setNotice('');
   const body={trip_id:w.trip.id,expected_revision:state.revision,expected_stamp:state.stamp,...payload},signature=JSON.stringify([action,body]);
   if(request.current?.signature!==signature)request.current={signature,id:crypto.randomUUID()};
-  try{const result=(action==='edit_plan'||action==='reprice_step')?await refineApi(action,{...body,request_id:request.current.id}):await flowApi(action,{...body,request_id:request.current.id});request.current=null;if(mounted.current){setState(result);setReviewAck(false);setNotice(action==='lock'?'Itinerary locked.':action==='confirm_input'?'Your private summary is confirmed and saved.':'Saved. Showing the current planning state.');}await onRefresh();
+  try{const result=(action==='edit_plan'||action==='reprice_step')?await refineApi(action,{...body,request_id:request.current.id}):await flowApi(action,{...body,request_id:request.current.id});request.current=null;if(mounted.current){setState(result);setReviewAck(false);setNotice(action==='lock'?'Itinerary locked.':action==='confirm_input'?'Your private summary is confirmed and saved.':action==='vote'?'Your vote was saved.':action==='close_poll'?'Vote closed. Check the outcome below.':action==='extend_deadline'?'Deadline extended.':'Saved. Showing the current planning state.');}await onRefresh();
    if(mounted.current&&action==='confirm_input')go(afterInputDestination(result.included,organiser));
    if(mounted.current&&action==='review'&&payload.response==='ready')celebrate({kind:'confirmed',userId,tripId:w.trip.id,version:result.plan?.id});
-   if(mounted.current&&action==='lock'){celebrate({kind:'locked',userId,tripId:w.trip.id,version:result.revision});go('journey');}
-   if(mounted.current&&['close_poll','resolve_personal'].includes(action)&&planningProgress(result).review)go('review');}
+   if(mounted.current&&action==='lock'){celebrate({kind:'locked',userId,tripId:w.trip.id,version:result.revision});go('journey');}}
   catch(e){if(mounted.current)setError(readableError(e));throw e;}finally{inflight.current=false;if(mounted.current)setBusy(false);}
  }
  const doAct=(action:string,payload:Record<string,unknown>={})=>{void act(action,payload).catch(()=>{});};
@@ -110,9 +102,11 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
    }
    go('plan');
   }}/>;
- const extend=<details><summary>Extend the response deadline</summary>
-   <DateTimeField label="New response deadline" value={deadline} onChange={setDeadline} onEditingChange={setDateEditing}/>
-   <label className="check"><input type="checkbox" checked={deadlineAck} onChange={e=>setDeadlineAck(e.target.checked)}/>Extend the deadline and start fresh planning.</label>
+ const activeDeadline=s.response_deadline||w.trip.response_deadline;
+ const deadlineExpired=Date.parse(activeDeadline)<=Date.now()||s.polls.some(poll=>pendingDecision(poll)&&Date.parse(poll.deadline)<=Date.now());
+ const extend=<details open={deadlineExpired&&Boolean(p&&!p.locked)}><summary>{p&&!p.locked?'Extend voting and review deadline':'Extend the response deadline'}</summary>
+   <DateTimeField label={p&&!p.locked?'New voting and review deadline':'New response deadline'} value={deadline} onChange={setDeadline} onEditingChange={setDateEditing}/>
+   <label className="check"><input type="checkbox" checked={deadlineAck} onChange={e=>setDeadlineAck(e.target.checked)}/>{p&&!p.locked?'Extend the deadline for the current itinerary and any open step votes.':'Extend the deadline and start fresh planning.'}</label>
    <Button disabled={busy||dateEditing||!deadlineAck} onClick={()=>doAct('extend_deadline',{deadline:deadline+':00+05:30',acknowledged:true})}>Apply new deadline</Button>
  </details>;
  if(tab==='preferences')return <div className="stack planning-v2">{feedback}<PrivateConversation key={w.trip.id+userId+':'+(s.own?.revision||0)+':'+Boolean(s.own?.confirmed)} workspace={w} state={s} busy={busy} votingReadOnly={pending>0} onAct={act} onDone={()=>go('')}/>
@@ -139,6 +133,7 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
  </Card></div>;
  if(tab==='voting')return <div className="stack planning-v2">{feedback}{navigation}
   <FlowStepDecisions state={s} plan={p} target={target} go={go} name={name} busy={busy||frozen||p.locked} organiser={organiser} eligible={included} act={act}/>
+  {organiser&&!frozen&&!p.locked&&extend}
   {organiser&&!frozen&&!p.locked&&s.polls.some(poll=>poll.status==='unresolved')&&<Button variant="secondary" onClick={()=>go('plan','edit')}>Revise plan</Button>}
   {review&&<Button onClick={()=>go(p.locked?'journey':'review')}>{p.locked?'Open final journey':'Continue to personal review'}</Button>}
  </div>;
@@ -151,7 +146,7 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
  const requirementSummary=Boolean(p.own_requirement_checks?.length)&&
   <p className="small">{exceptions.length?<><strong>For your review</strong> · {exceptions.map(check=>check.title+' ('+(check.reason==='unverified'?'unverified':'not included')+')').join(', ')}</>:'Your requests are included.'}</p>;
  const timeline=<FlowTimeline document={p.document} refs={p.document.refs||refs} polls={s.polls}
-  editable={tab!=='review'&&!busy&&!frozen&&!p.locked&&included}
+  editable={tab!=='review'&&!busy&&!frozen&&!p.locked&&included} deadlineExpired={Date.parse(activeDeadline)<=Date.now()}
   concern={async (id,replacement,hard,note,share)=>{await act('raise_concern',{step_id:id,replacement,hard,concern_note:note,share_concern:share});go('voting');}}
   openVote={id=>go('voting',id)} targetStep={target} dayState={itineraryDay} highlightedStep={mapStep||target} onHighlight={setMapStep} dayLabel={tab==='review'?'Review itinerary days':'Itinerary days'}/>;
  const reviewCard=<Card title="Personal review">
@@ -200,7 +195,7 @@ export function LivePrivatePlanning({workspace:w,userId,tab,target,onRefresh,go}
   {tab==='plan'&&!editingPlan&&stayRepricing}
   </div></div>
   <details><summary>How Planzo keeps it fair</summary><p className="small">Private limits still apply. Each traveller answers for themselves. A vote records a preference, and live choices stay private until it closes.</p></details>
-  {tab==='plan'&&organiser&&!frozen&&!p.locked&&<Card title="Manage travelling group"><PlanReviewActions key={s.stamp} workspace={w} userId={userId} busy={busy} act={act}/></Card>}
+  {tab==='plan'&&organiser&&!frozen&&!p.locked&&<Card title="Manage travelling group">{extend}<PlanReviewActions key={s.stamp} workspace={w} userId={userId} busy={busy} act={act}/></Card>}
  </div>;
 }
 function PlanReviewActions({workspace,userId,busy,act}:{workspace:Workspace;userId:string;busy:boolean;act:(action:string,payload:Record<string,unknown>)=>Promise<void>}){
@@ -239,7 +234,7 @@ function FlowStepDecisions({state,plan,target,go,name,busy,organiser,eligible,ac
   const currentStep=poll.status==='stale'?undefined:step;
   return <div key={poll.id} id={'step-decision-'+poll.id} tabIndex={-1} className="stack">
    <StepDecisionView poll={poll} step={step} planStart={plan.document.start} version={plan.version} planId={plan.id} total={state.included}
-    name={id=>step&&id===step.ref?contextualStepLabel(step,plan.document.refs):name(id)} busy={busy} organiser={organiser} eligible={eligible} act={act}/>
+    name={decisionOptionLabel(step,plan.document.refs,name)} busy={busy} organiser={organiser} eligible={eligible} act={act}/>
    <Button variant="ghost" onClick={()=>currentStep?go('plan',currentStep.id):go('history')}>{currentStep?'View in itinerary':'View itinerary history'}</Button>
   </div>;
  };
@@ -260,8 +255,8 @@ function FlowStepDecisions({state,plan,target,go,name,busy,organiser,eligible,ac
  </Card>;
 }
 
-function FlowTimeline({document:d,refs,polls,editable,concern,openVote,targetStep,dayState,highlightedStep,onHighlight,inlineDetails=false,dayLabel='Itinerary days'}:{
- document:FlowDocument;refs:FlowRef[];polls:FlowPoll[];editable:boolean;
+function FlowTimeline({document:d,refs,polls,editable,deadlineExpired=false,concern,openVote,targetStep,dayState,highlightedStep,onHighlight,inlineDetails=false,dayLabel='Itinerary days'}:{
+ document:FlowDocument;refs:FlowRef[];polls:FlowPoll[];editable:boolean;deadlineExpired?:boolean;
  concern:(step:string,replacement:string,hard:boolean,note:string,share:boolean)=>Promise<void>;openVote:(pollId:string)=>void;
  targetStep?:string;dayState?:[string,(day:string)=>void];highlightedStep?:string;onHighlight?:(step:string)=>void;inlineDetails?:boolean;dayLabel?:string;
 }){
@@ -282,15 +277,24 @@ function FlowTimeline({document:d,refs,polls,editable,concern,openVote,targetSte
  },[targetStep,targetDay,currentDay,setSelectedDay]);
  const detail=selectedStep&&d.steps.find(step=>step.id===selectedStep.id);
  const openDecision=(stepId:string)=>polls.find(poll=>poll.step_id===stepId&&pendingDecision(poll));
- const detailPoll=detail&&(openDecision(detail.id)||polls.find(poll=>poll.step_id===detail.id&&poll.status==='closed'));
- return <div className="flow-days"><ItineraryDayTabs days={entries.map(([day])=>day)} currentIndex={activeIndex} onSelect={index=>{setSelectedDay(entries[index][0]);onHighlight?.('');}} panelId={panelId} label={dayLabel}/><section className="day-panel" role="tabpanel" id={panelId} aria-labelledby={panelId+'-tab-'+activeIndex}><h3>{itineraryDayTitle(currentDay,activeIndex)}</h3><ol className="stop-summary">{active.map((step,index)=><li key={step.id}>{inlineDetails?<details><summary>{index+1}. {contextualStepLabel(step,refs)}</summary><p>{routeStamp(step.start,d)} → {routeStamp(step.end,d)} {routeTimeLabel(d)}</p><ContextualStepDetails step={step} refs={refs}/><StepPrice step={step} document={d}/></details>:<ItineraryStopRow step={step} index={index} document={d} refs={refs} pending={Boolean(openDecision(step.id))} highlighted={highlightedStep===step.id} onSelect={()=>{onHighlight?.(step.id);setSelectedStep(step);}}/>}</li>)}</ol></section>{detail&&<InPlacePanel title={contextualStepLabel(detail,refs)} onClose={()=>setSelectedStep(null)}>{({close})=><Card><div className="actions"><ItineraryTypeBadge kind={routeBadge(detail,refs)}/><Badge>Step {active.findIndex(step=>step.id===detail.id)+1}</Badge></div><p>{routeStamp(detail.start,d)} → {routeStamp(detail.end,d)} {routeTimeLabel(d)}</p><ContextualStepDetails step={detail} refs={refs}/>{d.requirements_version===1&&!d.contextual_version&&refs.filter(r=>r.kind===detail.kind&&detail.kind!=='activity').map(r=><p className="caption" key={r.id}>Requested: {r.title} · verify availability at booking</p>)}<StepPrice step={detail} document={d}/>{detailPoll&&<Button variant="secondary" onClick={()=>close(()=>openVote(detailPoll.id))}>{pendingDecision(detailPoll)?'View decision':'View decision outcome'}</Button>}{editable&&!detailPoll&&<StepConcern step={detail} refs={refs} save={(ref,hard,note,share)=>concern(detail.id,ref,hard,note,share)}/>}</Card>}</InPlacePanel>}</div>;
+ const detailOpen=detail&&openDecision(detail.id);
+ const detailPoll=detailOpen||(detail&&[...polls].reverse().find(poll=>poll.step_id===detail.id&&poll.status==='closed'));
+ return <div className="flow-days"><ItineraryDayTabs days={entries.map(([day])=>day)} currentIndex={activeIndex} onSelect={index=>{setSelectedDay(entries[index][0]);onHighlight?.('');}} panelId={panelId} label={dayLabel}/><section className="day-panel" role="tabpanel" id={panelId} aria-labelledby={panelId+'-tab-'+activeIndex}><h3>{itineraryDayTitle(currentDay,activeIndex)}</h3><ol className="stop-summary">{active.map((step,index)=><li key={step.id}>{inlineDetails?<details><summary>{index+1}. {contextualStepLabel(step,refs)}</summary><p>{routeStamp(step.start,d)} → {routeStamp(step.end,d)} {routeTimeLabel(d)}</p><ContextualStepDetails step={step} refs={refs}/><StepPrice step={step} document={d}/></details>:<ItineraryStopRow step={step} index={index} document={d} refs={refs} pending={Boolean(openDecision(step.id))} highlighted={highlightedStep===step.id} onSelect={()=>{onHighlight?.(step.id);setSelectedStep(step);}}/>}</li>)}</ol></section>{detail&&<InPlacePanel title={contextualStepLabel(detail,refs)} onClose={()=>setSelectedStep(null)}>{({close})=><Card><div className="actions"><ItineraryTypeBadge kind={routeBadge(detail,refs)}/><Badge>Step {active.findIndex(step=>step.id===detail.id)+1}</Badge></div><p>{routeStamp(detail.start,d)} → {routeStamp(detail.end,d)} {routeTimeLabel(d)}</p><ContextualStepDetails step={detail} refs={refs}/>{d.requirements_version===1&&!d.contextual_version&&refs.filter(r=>r.kind===detail.kind&&detail.kind!=='activity').map(r=><p className="caption" key={r.id}>Requested: {r.title} · verify availability at booking</p>)}<StepPrice step={detail} document={d}/>{detailPoll&&<Button variant="secondary" onClick={()=>close(()=>openVote(detailPoll.id))}>{pendingDecision(detailPoll)?'View decision':'View decision outcome'}</Button>}{editable&&!detailOpen&&<StepConcern step={detail} document={d} refs={refs} deadlineExpired={deadlineExpired} save={(ref,hard,note,share)=>concern(detail.id,ref,hard,note,share)}/>}</Card>}</InPlacePanel>}</div>;
 }
-function StepConcern({step,refs,save}:{step:FlowStep;refs:FlowRef[];save:(ref:string,hard:boolean,note:string,share:boolean)=>Promise<void>}){
+function StepConcern({step,document,refs,deadlineExpired,save}:{step:FlowStep;document:FlowDocument;refs:FlowRef[];deadlineExpired:boolean;save:(ref:string,hard:boolean,note:string,share:boolean)=>Promise<void>}){
  const current=refs.find(r=>r.id===(step.kind==='activity'?step.ref:step.route_ref))?.route_item;
- const suitable=refs.filter(r=>(!r.kind||r.kind==='activity')&&(!current||r.route_item&&r.route_item.category===current.category&&r.route_item.zone===current.zone&&r.route_item.end_zone===current.end_zone&&r.route_item.minimum_minutes<=(Date.parse(step.end)-Date.parse(step.start))/60000));
- const options=step.kind==='activity'?[...(current?.category==='transfer'?[]:[{id:'rest',title:'Free time / rest'}]),...suitable]:[{id:step.kind,title:'Original arrangement'},{id:step.kind+'_alternative',title:'Alternative '+step.kind+' arrangement'}];
- const [replacement,setReplacement]=useState(options.find(x=>x.id!==step.ref)?.id||''),[hard,setHard]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[share,setShare]=useState(false);
- return <details><summary>Raise a concern about this step</summary><p className="caption">Propose a change to this step.</p><Field label={'Replacement for '+step.id}><select value={replacement} onChange={e=>setReplacement(e.target.value)}>{options.filter(r=>r.id!==step.ref).map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></Field><Field label={'Does '+step.id+' affect a must-have?'}><select value={hard?'hard':'soft'} onChange={e=>setHard(e.target.value==='hard')}><option value="soft">A flexible preference</option><option value="hard">My private must-have needs review</option></select></Field><Field label="Feedback (optional)" hint="Only you can see this note unless you share it with the organiser."><textarea rows={3} maxLength={1000} value={note} onChange={event=>setNote(event.target.value)}/></Field><label className="check"><input type="checkbox" checked={share} disabled={!note.trim()} onChange={event=>setShare(event.target.checked)}/>Share with organiser</label>{error&&<p role="alert">{error}</p>}{current?.category==='transfer'&&<p className="caption">Transfer alternatives must keep the same origin and destination. The organiser can adjust the route in Edit master plan; essential transfers cannot be removed.</p>}<Button disabled={busy||!replacement||replacement===step.ref} onClick={async()=>{setBusy(true);try{await save(replacement,hard,note,Boolean(note.trim()&&share));setError('');}catch(e){setError(readableError(e));}finally{setBusy(false);}}}>Raise step concern</Button></details>;
+ const options=stepConcernOptions(step,document,refs);
+ const [replacement,setReplacement]=useState(options[0]?.id||''),[hard,setHard]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[share,setShare]=useState(false);
+ useEffect(()=>{if(!options.some(option=>option.id===replacement))setReplacement(options[0]?.id||'');},[step.id,step.ref,options.map(option=>option.id).join('|')]);
+ return <details><summary>Raise a concern about this step</summary><p className="caption">Propose a change to this step.</p>{deadlineExpired?<p className="decision-missing">The voting deadline passed. Ask the organiser to extend the deadline before raising a new step concern.</p>:!options.length?<p className="caption">{current?.category==='transfer'?'This transfer connects two route areas and has no alternative in the current draft. The organiser can adjust the route in Edit master plan.':'No compatible alternative arrangement is available for this time slot.'}</p>:<>
+  <Field label={'Replacement for '+step.id.replace('step_','Step ')}><select value={replacement} onChange={e=>setReplacement(e.target.value)}>{options.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></Field>
+  <Field label={'Does '+step.id.replace('step_','Step ')+' affect a must-have?'}><select value={hard?'hard':'soft'} onChange={e=>setHard(e.target.value==='hard')}><option value="soft">A flexible preference</option><option value="hard">My private must-have needs review</option></select></Field>
+  <Field label="Feedback (optional)" hint="Only you can see this note unless you share it with the organiser."><textarea rows={3} maxLength={1000} value={note} onChange={event=>setNote(event.target.value)}/></Field>
+  <label className="check"><input type="checkbox" checked={share} disabled={!note.trim()} onChange={event=>setShare(event.target.checked)}/>Share with organiser</label>
+  {error&&<p className="form-error" role="alert">{error}</p>}
+  {current?.category==='transfer'&&<p className="caption">Transfer alternatives keep the same origin and destination. The organiser can adjust the route in Edit master plan; essential transfers cannot be removed.</p>}
+  <Button disabled={busy||!replacement||replacement===step.ref} onClick={async()=>{setBusy(true);try{await save(replacement,hard,note,Boolean(note.trim()&&share));setError('');}catch(e){setError(readableError(e));}finally{setBusy(false);}}}>Raise step concern</Button>
+ </>}</details>;
 }
 function FlowVersionHistory({state:s,tripId}:{state:FlowState;tripId:string}){
  const [selected,setSelected]=useState<{version:number;document:FlowDocument;locked:boolean}|null>(null),[error,setError]=useState('');

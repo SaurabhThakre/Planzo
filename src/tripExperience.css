@@ -209,7 +209,17 @@ main.trip-setup-shell > :is(.form-error, .notice) { margin-inline: clamp(16px, 5
 .trip-workspace-shell .stop-number { color: #2f48b2; background: #edf1ff; }
 .trip-workspace-shell .workspace-estimate { background: linear-gradient(145deg, #f3f8df, #fff 75%); }
 .trip-workspace-shell .workspace-estimate .remaining-budget { font: 700 clamp(21px, 3vw, 34px)/1.2 var(--head); color: var(--ink); font-variant-numeric: tabular-nums; }
-.trip-workspace-shell .workspace-decisions .flow-poll { padding: 14px; border: 1px solid #eddfb9; border-radius: 12px; background: #fffbef; }
+.trip-workspace-shell .workspace-decisions .flow-poll { padding: 16px; border: 1px solid #dbe4fb; border-radius: 14px; background: #f8faff; }
+.trip-workspace-shell .decision-schedule { background: #fff; border-color: #dce4fa; }
+.trip-workspace-shell .decision-option { border-color: #dce4fa; background: #fff; }
+.trip-workspace-shell .decision-option.proposed { border-color: #b7c8ff; background: #eef3ff; }
+.trip-workspace-shell .decision-radio { border-color: #dce4fa; background: #fff; }
+.trip-workspace-shell .decision-radio:not(.selected):hover { border-color: #9cb2f8; background: #f3f6ff; }
+.trip-workspace-shell .decision-radio.selected,
+.trip-workspace-shell .decision-radio.selected:hover { border-color: #3455ff; background: #eef2ff; box-shadow: 0 0 0 1px #3455ff; }
+.trip-workspace-shell .decision-radio:focus-within { outline-color: #90a6ff; }
+.trip-workspace-shell .decision-outcome { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #d5e4b2; border-radius: 10px; background: #f3f9e1; }
+.trip-workspace-shell .decision-outcome p { margin: 0; }
 .trip-workspace-shell .final-itinerary-journey .final-journey { padding-left: 4px; }
 .trip-workspace-shell .final-journey > li { border-color: #dce5fa; }
 
